@@ -1,0 +1,12 @@
+"","rows","observation","spatial_rep","temporal_rep","variables","notes"
+"basal_area",1831,"tree","slice",NA,"plant_species, canopy_class, dbh, s_l_d","missing sites"
+"canopy_flowering",1475,"tree","slice","round","plant_species, canopy_class, dbh, bloom_extent",NA
+"cwd",2463,"piece of wood","slice",NA,"volume, decay_class","a few likely unit mix-ups"
+"densiometer",1664,"point","point",NA,"densiometer reading",NA
+"event_tables",143,"site visit","site","round","bee sample effort, weather","missing plot B information"
+"pin_log",6267,"bee","plot","round","bee id, sample method, plant_species, specimen fate",NA
+"tree_bloom_counts",30,"tree",NA,NA,"plant_species, dbh, flower counts",NA
+"understory_flowers",5280,"quadrat x flower species","quadrat","round","plant_species, flower counts",NA
+"vrp",423,"various (preliminary data)",NA,NA,NA,"preliminary data for site selection"
+"capture_events",708,"DROP","plot","round",NA,"where did this come from?"
+"shrub_bloom_counts",26,"plant",NA,NA,"plant_species, flower counts",NA

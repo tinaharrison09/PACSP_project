@@ -1,0 +1,57 @@
+library(readxl)
+library(readxl)
+library(readxl)
+library(readxl)
+library(readxl)
+library(readxl)
+library(readxl)
+library(readxl)
+library(magrittr)#
+library(dplyr)#
+library(vegan)#
+library(corrplot)#
+#
+# Katie notes "Basal Area wasn't finished in the field for all sites in the Finger Lakes (we ran out of time and the trees were going nowhere), so that's still incomplete but the rest should be good to go."#
+# Question: is "sample_eventstables" supposed to be blank?#
+# Question: is "Event_Tables$bees_collected" complete?#
+# Question: is "Event_Tables$net_minutes" complete? #
+folder <- "Data_Entry_080626"#
+files <- list.files(folder)[list.files(folder) != "sample_eventstables"]#
+#
+data <- lapply(files, function(f) {#
+  read_excel(paste(folder, f, sep="/"))#
+})#
+names(data) <- gsub(" ", "_", files) %>% gsub(".xlsx", "", .)#
+#
+# look#
+lapply(data, dim)#
+lapply(data, colnames)#
+oldnames <- names(data)#
+newnames <- tolower(oldnames) %>% gsub("_data$", "", .)#
+#
+names(data) <- newnames
+lapply(data, function(x) {
+colnames(x) %>% tolower %>%#
+    gsub("\\.sp$| sp\\.$| species", "_sp", .) %>%#
+    gsub(" ", "_", .) %>%#
+    replace_values(.,#
+      "unit...7" ~ "unit_1",#
+      "unit...9" ~ "unit_2",#
+      "unit...11" ~ "unit_length",#
+      "unit...14" ~ "unit_middle",#
+      "inflroescenses" ~ "inflorescenses"#
+    )
+})
+lapply(data, function(x) {#
+  colnames(x) %>% tolower %>%#
+    gsub("\\.sp$| sp\\.$| species", "_sp", .) %>%#
+    gsub(" ", "_", .) %>%#
+    replace_values(.,#
+      "unit...7" ~ "unit_1",#
+      "unit...9" ~ "unit_2",#
+      "unit...11" ~ "unit_length",#
+      "unit...14" ~ "unit_middle",#
+      "inflroescenses" ~ "inflorescenses"#
+    ) %>%#
+    gsub("_(m/s)|_(℃)", "", .)#
+    })

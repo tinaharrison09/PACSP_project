@@ -1,0 +1,284 @@
+---
+title: "PACSP covariate analyses"
+date: "2026-08-10"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+# install.packages("readxl")
+library(readxl)
+library(magrittr)
+library(dplyr)
+library(vegan)
+library(corrplot)
+library(lme4)
+library(gt)
+
+# Katie notes "Basal Area wasn't finished in the field for all sites in the Finger Lakes (we ran out of time and the trees were going nowhere), so that's still incomplete but the rest should be good to go."
+# Question: is "sample_eventstables" supposed to be blank?
+# Question: is "Event_Tables$bees_collected" complete?
+# Question: is "Event_Tables$net_minutes" complete? 
+folder <- "Data_Entry_080626"
+files <- list.files(folder)[list.files(folder) != "sample_eventstables"]
+
+data <- lapply(files, function(f) {
+  read_excel(paste(folder, f, sep="/"))
+})
+names(data) <- gsub(" ", "_", files) %>% gsub(".xlsx", "", .)
+
+# look
+lapply(data, dim)
+lapply(data, colnames)
+
+# make friendlier names
+old_names <- names(data)
+new_names <-  c(
+             "basal_area",
+             "canopy_flowers",
+             "cwd",
+             "densiometer",
+             "event_tables",
+             "pin_log",
+             "tree_bloom",
+             "understory_flowers",
+             "vrp")
+cbind(old_names, new_names)
+
+names(data) <- new_names
+
+old_colnames <- lapply(data, colnames)
+
+new_colnames <- lapply(old_colnames, function(x) {
+  tolower(x) %>% gsub(" |\\/|\\.|\\...", "_", .) %>%
+    gsub("tree_$|tree_species|tree_sp_", "tree_sp", .) %>%
+    gsub("plant_$", "plant_sp", .)  %>% 
+    gsub("_(m_s)", "", fixed=T) %>%
+    gsub("_(℃)"), ""%  %>%
+  case_match(.,
+  "unit_7" ~ "unit_1",
+  "unit_9"   ~ "unit_2",
+  "unit_11"   ~ "unit_length",
+  "unit_14"   ~ "unit_middle",
+  .default  = .) # Keeps anything else exactly as it was
+})
+
+
+
+
+
+
+new_colnames$basal_area <- gsub("tree_", "tree_sp", new_colnames$basal_area, fixed = TRUE)
+new_colnames$canopy_flowers <- gsub("tree_", "tree_sp", new_colnames$canopy_flowers, fixed = TRUE)
+ 
+
+# TEMP: one by one make friends with each dataset before deciding on unifying approach.
+tab <- as.data.frame(old_names, new_names)
+tab$nrow <- lapply(data, nrow) %>% unlist
+# each row is...
+
+tab$each_row <- c(
+  "tree stem"
+)
+
+tab$sample_space <- c(
+  "slice"
+)
+
+tab$sample_time <- c(
+  
+)
+
+tab$measurements <- c(
+  "Tree.sp, Canopy Class, DBH, S/L/D",
+)
+
+colnames(data$basal_area)
+
+
+# data$VRP_Data # 423 rows of individual tree identifications and measurements
+# data$Event_Tables # 143 rows of site-block
+# need some study design variables
+basal_area <- data$Basal_Area[-1,] %>% mutate(tree_gen = substr(Tree.sp, 1, 3))
+cwd <- data$CWD %>% 
+  rename(end1 = 'End 1', end1_unit = Unit...7,
+         end2 = 'End 2', end2_unit = Unit...9,
+         len=Length, len_unit = Unit...11,
+         decay = 'Decay Class') %>% 
+  mutate(
+    end1 = case_when(end1_unit == "Inches" ~ end1*0.0254,
+                     end1_unit == "Meters" ~ end1),
+    end2 = case_when(end2_unit == "Inches" ~ end2*0.0254,
+                     end2_unit == "Meters" ~ end2),
+    len = case_when(len_unit == "Inches" ~ len*0.0254,
+                    len_unit == "Meters" ~ len),
+    volume = (len*mean(c(end1, end2))^2)/(4*pi)
+    )
+
+# study design "trt" simple, complex at site level
+bee_samp <- data$Event_Tables %>% 
+  mutate(site = gsub("SWH", "SHW", site)) # I don't know which is right
+cwd$trt <- bee_samp$trt[match(cwd$Site, bee_samp$site)]
+basal_area$trt <- bee_samp$trt[match(basal_area$Site, bee_samp$site)]
+
+# table(cwd$Site[is.na(cwd$trt)]) # SHW
+# table(basal_area$Site[is.na(basal_area$trt)]) # SHW
+
+# ok. now calculate 1. total volume and 2. volume-weighted decay
+# 2. per slice; note there's different numbers of slices per block-site-plot
+cwd.plot <- cwd %>% group_by(Block, Site, Plot, Slice, trt) %>% summarize(sum.volume = sum(volume, na.rm=T), wm.decay = weighted.mean(as.numeric(decay), volume, na.rm=T)) %>% 
+  group_by(Block, Site, Plot, trt) %>% summarize(mean.volume = mean(sum.volume, na.rm=T), mean.decay= mean(wm.decay, na.rm=T))
+
+basal.plot <- basal_area %>% group_by(Block, Site, Plot, Slice, trt) %>% summarize(stems = n(), mean.dbh = mean(DBH, na.rm=T), p.sugar = sum(Tree.sp == "Ace sac")/stems, even.dbh = diversity(DBH, "invsimp")/stems, spp.div = diversity(table(Tree.sp[!is.na(Tree.sp)]))) %>% 
+  group_by(Block, Site, Plot, trt) %>% 
+  summarize(stems = mean(stems, na.rm=T), mean.dbh=mean(mean.dbh, na.rm=T), p.sugar = mean(p.sugar, na.rm=T), even.dbh = mean(even.dbh, na.rm=T), spp.div = mean(spp.div, na.rm=T))
+
+
+
+my.dotplot <- function(x, y, group, ylab, xtext=c("A", "B"), yoo=c(1)) {
+  x = as.numeric(as.factor(x))
+  y = as.numeric(y)
+  group = as.factor(group)
+  x_jitter = x + runif(length(x), -0.25, .25)
+  yoo = as.factor(yoo)
+
+  plot(x_jitter, y, xaxt="n", 
+       xlim=c(min(x_jitter)-.25, max(x_jitter)+.25),
+       xlab="",
+       ylab=ylab,
+       col=c("black", "blue")[as.numeric(yoo)])
+  
+  tapply(1:length(x), group, function(i) {
+    segments(x_jitter[i[1]], y[i[1]],
+             x_jitter[i[2]], y[i[2]],
+       col=c("black", "blue")[as.numeric(yoo)[i]])
+  })
+  
+  mtext(xtext, side=1, at=unique(x), line=1.5)
+}
+
+plot_data <- merge(cwd.plot, basal.plot) %>% as.data.frame %>% arrange(Block, Site, p.sugar)
+
+
+
+```
+
+## CWD and tree surveys
+
+At the plot level (across all sites and blocks, averaging over transect/"slice"), correlations among variables is low except for some unsurprising exceptions: tree density ("stems") is negatively correlated with mean tree DBH. Proportion of sugar maple ("p.sugar") is  correlated with bigger and fewer trees, more even size structure, and negatively correlated with tree species diversity. 
+
+```{r plot_cor}
+corrplot(cor(plot_data[,-c(1:4)]), type='upper')
+```
+
+\pagebreak
+
+In these dotplots, each point is average value for a plot; plots within the same site are connected with a line. Overall, for each of these variables there is high variation by site, and typically lower variation by plot within site, although there is plenty of plot-level variation too.
+
+```{r plot_dot, echo=F}
+layout(matrix(1:8, nrow=2, ncol=4, byrow=T))
+par(mar=c(4,4,1,1))
+for(k in 5:11) {
+  my.dotplot(plot_data$Plot, plot_data[,k], plot_data$Site, ylab=colnames(plot_data)[k], yoo=plot_data$trt)
+}
+
+plot(1:2, 1:2, type="n", axes=F, xlab="", ylab="")
+legend("topleft", levels(as.factor(plot_data$trt)), pch=1, col=c("black", "blue"), cex=2)
+```
+
+\pagebreak
+
+Same correlations but at the site level (averaging over both transect/"slice" and plot); note I've dropped blocks 9 and 11 (only one site each). 
+```{r site_cor}
+site_data <- plot_data %>% group_by(Block, Site, trt) %>% 
+  summarise(across(colnames(plot_data)[-c(1:4)], \(x) mean(x))) %>%
+  as.data.frame %>% subset(!Block %in% c(9,11)) 
+
+corrplot(cor(site_data[,-c(1:3)]), type='upper')
+```
+
+\pagebreak
+
+```{r site_dot, echo=F}
+# argh why do blocks 9, 11 only have one site each???
+
+layout(matrix(1:8, nrow=2, ncol=4, byrow=T))
+par(mar=c(4,4,1,1))
+for(k in 4:10) {
+  my.dotplot(site_data$trt, site_data[,k], site_data$Block, ylab=colnames(site_data)[k], xtext=c("C", "S"), yoo=rep(1, nrow(site_data)))
+}
+```
+In these dotplots each point is a site (averaging over both plots and all transects); sites within a block are connected by a line. Note I've dropped blocks 9 and 11 (only one site each), and ordered sites within blocks by proportion sugar maple (p.sugar). 
+
+\pagebreak
+I'm going to fit a linear mixed model, so need all these variables normal-ish. It's a mixed bag:
+
+```{r hist, echo=F}
+cwd.slice <- cwd %>% group_by(Block, Site, Plot, Slice, trt) %>% summarize(sum.volume = sum(volume, na.rm=T), wm.decay = weighted.mean(as.numeric(decay), volume, na.rm=T), log.sum.volume = log(sum.volume+0.01)) %>% as.data.frame
+
+basal.slice <- basal_area %>% group_by(Block, Site, Plot, Slice, trt) %>% summarize(stems = n(), mean.dbh = mean(DBH, na.rm=T), p.sugar = sum(Tree.sp == "Ace sac")/stems, even.dbh = diversity(DBH, "invsimp")/stems, log.spp.div = (diversity(table(Tree.sp[!is.na(Tree.sp)]))+.1) %>% log) %>% 
+  mutate(Slice = case_when(Slice == "22.0" ~ "2.0", 
+                           .default = Slice) %>% as.numeric) %>% 
+  as.data.frame
+
+# hist((basal.slice$log.pn.sugar)) # none of these are terrible
+# str(basal.slice)
+data.slice <- merge(cwd.slice, basal.slice) %>% mutate(type = as.factor(trt)) 
+
+vars <- c("wm.decay", "log.sum.volume", "stems", "mean.dbh", "p.sugar", "even.dbh", "log.spp.div")
+
+par(mfrow=c(2,4))
+sapply(vars, function(v) hist(data.slice[[v]], main=v))
+# sapply(vars, function(v) summary(data.slice[[v]]))
+```
+\pagebreak
+For a more formal test of where variation is high (transect, plot, site, block), I used transect-level data summaries of each variable and fit the following mixed effects model in lmer (log-transforming some variables where needed). 
+$$y \sim type + (1 | Block) + (1|Block:type) + (1|Block:type:Plot)$$
+Where "type" is complex (0) or simple (1). I then calculated the proportion of total variance attributed to each level. Residual variance is transect-level. From this we can see first of all, mean dbh is variable at the plot level, to the point where I wonder if I missed that plot is selected none-randomly. There is overall low levels of variance across sites within blocks, which is good (since it is after removing the fixed site-level effect), except for mean dbh. Note singular fits, n=2 is of course very low, and transects/slices get most of the variance (this is also true in the fully random model, not shown).
+```{r mod, echo=F}
+# take p.sugar with salty salt
+get_varcomp <- function(v, data) {
+  data$y <- data[[v]]
+  m <- lmer(y ~ type 
+            + (1 | Block) 
+            + (1 | Block:type)
+            + (1 | Block:type:Plot), data = data, REML = TRUE)
+  vc <- as.data.frame(VarCorr(m))
+  out <- vc$vcov / sum(vc$vcov)  # proportion of total variance at each level
+names(out) <- vc$grp
+c(out, isSingular(m))
+  }
+
+#get_varcomp("log.sum.volume", cwd.slice)
+tab <- sapply(vars, get_varcomp, data=data.slice) %>% t %>% round(2) %>% as.data.frame %>% rename(Transect = Residual, isSingular = V5)
+gt(tab, rownames_to_stub = T)
+```
+
+\pagebreak
+PCA analysis; the data have moderate dimensionality (63% cumulative proportion of variance on first two axes), and you can see the complex sites (black) separating from the simple sites (blue). Each point here is a plot (values averaged over transects); plots at the same site are connected with a line.
+
+```{r pca}
+# p <- princomp(site_data[,-c(1:4)]) 
+# p %>% plot # yayyyy!
+# plot(scores(p), col=c("black", "blue")[as.numeric(as.factor(site_data$trt))])
+#for(i in unique(site_data$Block)) {
+#  dat <- scores(p)[site_data$Block == i,]
+#  segments(dat[1, 1], dat[1, 2], dat[2, 1], dat[2, 2])
+#}
+
+p <- princomp(plot_data[,-c(1:4)], cor=T) 
+p %>% plot
+#biplot(p)
+
+```
+
+```{r pca2}
+plot(scores(p), col=c("black", "blue")[as.numeric(as.factor(plot_data$trt))])
+for(i in unique(site_data$Site)) {
+  dat <- scores(p)[plot_data$Site == i,]
+  segments(dat[1, 1], dat[1, 2], dat[2, 1], dat[2, 2], 
+           col=c("black", "blue")[as.numeric(as.factor(plot_data$trt))][plot_data$Site == i])
+}
+```

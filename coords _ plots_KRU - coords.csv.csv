@@ -1,0 +1,55 @@
+Block,Region,TRT,Name,Acronym,Planting_old,Planting_Kass,Plot,lat,long
+9,60- Finger Lakes,Simple,Arnot,AS,A,B,A,42.263138,-76.629205
+9,60- Finger Lakes,Simple,Arnot,AS,A,B,B,42.263258,-76.630509
+9,60- Finger Lakes,Complex,Arnot- Complex,AC,NA,NA,A,42.272425,-76.639876
+9,60- Finger Lakes,Complex,Arnot- Complex,AC,NA,NA,B,42.270839,-76.637246 
+8,60- Finger Lakes,Simple,Barnes_Schoolyard,BAR,NA,NA,A,42.297682,-76.585757
+8,60- Finger Lakes,Simple,Barnes_Schoolyard,BAR,NA,NA,B,42.2985,-76.586556
+12,60- Finger Lakes,Complex,Birdseye,BE,yes,B,A,42.407972,-77.136199
+12,60- Finger Lakes,Complex,Birdseye,BE,yes,B,B,42.406478,-77.135182
+14,58 - Hudson Valley,Complex,Calder Center,CC,A,A,A,41.129941,-73.732874
+14,58 - Hudson Valley,Complex,Calder Center,CC,A,A,B,NA,NA
+2,58 - Hudson Valley,Simple,Crown_Dover,CM1,NA,NA,A,41.698745,-73.629236
+3,58 - Hudson Valley,Simple,Crown_Dover,CM2,NA,NA,A,41.706085,-73.630609
+2,58 - Hudson Valley,Simple,Crown_Dover,CM1,NA,NA,B,41.699078,-73.629982
+3,58 - Hudson Valley,Simple,Crown_Dover,CM2,NA,NA,B,41.704425,-73.629311
+6,58 - Hudson Valley,Complex,Crystal Brook,CB,NA,NA,A,42.221081,-73.19776
+6,58 - Hudson Valley,Complex,Crystal Brook,CB,NA,NA,B,42.221869,-73.196594
+1,58 - Hudson Valley,Complex,Fahnestock,FSP,A,A,A,41.478188,-73.856485
+1,58 - Hudson Valley,Complex,Fahnestock,FSP,A,A,B,41.480417,-73.857439
+4,58 - Hudson Valley,Complex,Great Mountain,GMF,yes,B,A,41.950823,-73.212773
+4,58 - Hudson Valley,Complex,Great Mountain,GMF,yes,B,B,41.950201,-73.210839
+13,60- Finger Lakes,Complex,Ithaca Maple Works,IMW,yes,A,A,42.436813,-76.354266
+13,60- Finger Lakes,Complex,Ithaca Maple Works,IMW,yes,A,B,42.435918,-76.354357
+11,60- Finger Lakes,Complex,King's Syrup,KS,yes,B,A,42.60211,-76.087525
+11,60- Finger Lakes,Complex,King's Syrup,KS,yes,B,B,42.601518,-76.086287
+2,58 - Hudson Valley,Complex,LaurelAsh,LA,A,A,A,41.55961,-73.686691
+2,58 - Hudson Valley,Complex,LaurelAsh,LA,A,A,B,41.560899,-73.686666
+5,58 - Hudson Valley,Complex,MapleCorner,MC,NA,NA,A,42.117132,-72.956881
+5,58 - Hudson Valley,Complex,MapleCorner,MC,NA,NA,B,42.118749,-72.957409
+11,60- Finger Lakes,Simple,Maybury Maple,MM,NA,NA,A,42.657017,-76.043229
+11,60- Finger Lakes,Simple,Maybury Maple,MM,NA,NA,B,42.657974,-76.043569
+10,60- Finger Lakes,Complex,Morgan Hill,MH,NA,NA,A,42.718242,-76.006885
+10,60- Finger Lakes,Complex,Morgan Hill,MH,NA,NA,B,42.716764,-76.006387
+4,58 - Hudson Valley,Simple,NorthGoshen,NG,yes,B,A,41.88717,-73.210105
+4,58 - Hudson Valley,Simple,NorthGoshen,NG,yes,B,B,41.887593,-73.211135
+8,60- Finger Lakes,Complex,Olli Road,OL,NA,NA,A,42.311023,-76.614939
+8,60- Finger Lakes,Complex,Olli Road,OL,NA,NA,B,42.311938,-76.615191
+3,58 - Hudson Valley,Complex,PerryHill,PH,NA,NA,A,41.776237,-73.585968
+3,58 - Hudson Valley,Complex,PerryHill,PH,NA,NA,B,41.776992,-73.587432
+7,60- Finger Lakes,Complex,Sherwood,SHW,yes,A,A,42.250338,-76.09964
+7,60- Finger Lakes,Complex,Sherwood,SHW,yes,A,B,42.250221,-76.097032
+10,60- Finger Lakes,Simple,SUNYHeiberg,SH,NA,NA,A,42.768751,-76.082944
+10,60- Finger Lakes,Simple,SUNYHeiberg,SH,NA,NA,B,42.768552,-76.084249
+7,60- Finger Lakes,Simple,Sweettrees,ST,yes,A,A,42.31173,-76.241583
+7,60- Finger Lakes,Simple,Sweettrees,ST,yes,A,B,42.312524,-76.241222
+5,58 - Hudson Valley,Simple,SweetWind,SWF-G,NA,NA,A,42.146636,-72.96238
+5,58 - Hudson Valley,Simple,SweetWind,SWF-G,NA,NA,B,42.146961,-72.964069
+6,58 - Hudson Valley,Simple,SweetWind-Tolland,SWF-T,NA,NA,A,42.082142,-73.015281
+6,58 - Hudson Valley,Simple,SweetWind-Tolland,SWF-T,NA,NA,B,42.081866,-73.01574
+13,60- Finger Lakes,Simple,Tenkate,TK,yes,A,A,42.524388,-76.242227
+13,60- Finger Lakes,Simple,Tenkate,TK,yes,A,B,42.523625,-76.240977
+12,60- Finger Lakes,Simple,Twin Maples,TM,NA,NA,A,42.317079,-76.95837
+12,60- Finger Lakes,Simple,Twin Maples,TM,NA,NA,B,42.317146,-76.95746
+1,58 - Hudson Valley,Simple,Wonderlake,WSP,B,B,A,41.48388,-73.651847
+1,58 - Hudson Valley,Simple,Wonderlake,WSP,B,B,B,41.483285,-73.652921

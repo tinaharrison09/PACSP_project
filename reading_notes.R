@@ -1,0 +1,4 @@
+# Reading mobsim paper (May et al. 2018 MEE)  Sample biodiversity depends on (1) total number of individuals, (2) species pool SAD, and (3) spatial(-temporal!) distribution of individuals and species. 
+# Temporal component is huge with bees; I wonder if there are papers with this explicitly
+
+# Chase & Knight 2013 Ecology Letters. Shape of SAC shaped by FOUR thing: (1) size of species pool (2) total number of individuals... an area with more individuals will have more species (3) SADs (4) intraspecific aggregation. "high intraspecific aggregation have lower local diversity but rise more quickly to maximum"
