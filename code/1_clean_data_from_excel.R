@@ -23,7 +23,7 @@ library(lubridate)
 # Katie notes "Basal Area wasn't finished in the field for all sites in the Finger Lakes (we ran out of time and the trees were going nowhere), so that's still incomplete but the rest should be good to go."
 ## load data ----
 
-folder <- "Data Entry_092526"
+folder <- "data_raw/Data Entry_092526"
 files <- list.files(folder)[list.files(folder) != "sample_eventstables"]
 
 data <- lapply(files, function(f) {
@@ -36,7 +36,7 @@ data$shrub_bloom_counts <- read_excel(paste(folder, "Understory Flowers.xlsx", s
   subset(!is.na(Site))
 
 # CHANGE: switched blocks 12, 13 from protocol to match data
-site_names <- read.csv("site_names_from_protocol.csv") %>%
+site_names <- read.csv("data_raw/site_names_from_protocol.csv") %>%
   mutate(trt_long = trt, trt = substr(trt, 1, 1)) %>% 
   mutate(block = case_when(site %in% c("IMW", "TK") ~ 12,
                            site %in% c("BE", "TM") ~ 13,
@@ -198,7 +198,7 @@ lapply(data, colnames)
 # data with plant names
 lapply(data, function(x) {"original_plant_id" %in% colnames(x)}) %>% do.call(c, .)
 
-hex_codes <- read.csv("hex_codes.csv")
+hex_codes <- read.csv("data_clean/hex_codes.csv")
 
 
 ###### make all_plant_dets ----
@@ -452,12 +452,12 @@ lapply(data, function(x) {
 })
 
 ## merges ----
-write.csv(data$cwd, "cwd.csv")
-write.csv(data$pin_log, "pin_log.csv")
+#write.csv(data$cwd, "cwd.csv")
+#write.csv(data$pin_log, "pin_log.csv")
 
 
-data = list(cwd=read.csv("cwd.csv"),
-            pin_log=read.csv("pin_log.csv"))
+#data = list(cwd=read.csv("cwd.csv"),
+#            pin_log=read.csv("pin_log.csv"))
 
 head(data$cwd)
 with(data$cwd, table(paste(site, plot), slice))

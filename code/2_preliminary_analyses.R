@@ -1,5 +1,5 @@
-load("clean_data.RData")
-kass <- read.csv("coords _ plots_KRU - coords.csv.csv")
+load("code/clean_data.RData")
+kass <- read.csv("data_raw/coords _ plots_KRU - coords.csv.csv")
 kass$planted <- ifelse(kass$Planting_Kass == kass$Plot, "yes", "no")
 kass$Acronym %>% unique %>% (function(x) {x[!x %in% site_names$site]})
 site_names$site[!site_names$site %in% kass$Acronym]
