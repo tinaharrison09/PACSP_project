@@ -1,0 +1,68 @@
+load("code/clean_data.RData")
+require(dplyr)
+require(magrittr)
+require(glmmTMB)
+require(emmeans)
+
+# bloom ----
+# TO DO: clean original_plant_id column and merge with hex_codes to get full plant names
+# TO DO: correctly propagate flower counts at 258 rows that are neither 0 nor raw flower counts
+understory_flowers <- data$understory_flowers %>% 
+  mutate(jday = as.POSIXlt(date)$yday,
+         floral_units_per_branch = as.numeric(floral_units_per_branch),
+         
+         rule_true0 = case_when(
+      
+          # first find true 0s
+          flowers == 0 & h == "NA" ~ 0, # sets to 0 six rows of LINBEN shrub counts and two "unit == "Flower" rows. leaves: two rows with h, l, w and no flower counts
+          is.na(flowers) 
+          & !is.na(shrub_count) 
+          & shrub_count == 0
+          & h == "NA" ~ 0,
+          .default = NA
+        ),
+        
+        rule_rawflowers = case_when(
+          # next find raw flower counts
+          !is.na(flowers)  & flowers > 0 
+          & unit != "Cluster" # assumes unit == NA means "Flower"
+          & is.na(shrub_count)
+          & h == "NA"
+          & is.na(floral_units_per_branch) ~ flowers,
+          .default = NA
+        )
+         
+  )
+
+# cross-classified (should be 0)
+with(understory_flowers, sum(!is.na(rule_true0) & !is.na(rule_rawflowers)))
+# unclassified
+with(understory_flowers, sum(is.na(rule_true0) & is.na(rule_rawflowers)))
+# classified
+nrow(understory_flowers) - with(understory_flowers, sum(!is.na(rule_true0) | !is.na(rule_rawflowers)))
+
+
+look <- subset(understory_flowers, 
+               is.na(rule_true0) & is.na(rule_rawflowers)) 
+# of remaining unclassified:
+
+
+# canopy flowers (unscaled)
+canopy_flowers <- data$canopy_flowering %>% 
+  mutate(jday = as.POSIXlt(date)$yday,
+         flowers = case_when(
+           bloom_extent == "High" ~ 3, 
+           bloom_extent == "Med" ~ 2,
+           bloom_extent == "Low" ~ 1,
+           bloom_extent == "Na" ~ NA,
+           .default = NA
+         ),
+         flower.p = flowers/3
+  )
+
+with(canopy_flowers, plot(jday, flowers))
+can.mod <- glmmTMB(flowers ~ poly(jday,2), data = canopy_flowers, family=poisson)
+emmeans(can.mod, ~jday, at = list(jday = 100:150), type="response") %>%
+  as.data.frame %$% points(jday, rate, type="l")
+
+
