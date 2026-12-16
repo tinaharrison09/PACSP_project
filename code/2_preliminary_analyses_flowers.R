@@ -5,6 +5,27 @@ require(glmmTMB)
 require(emmeans)
 
 # bloom ----
+# crude: need to propogate counts from bushes and clean plant id's
+temp <- understory_flowers %>% group_by(block, site, plot, quad, date) %>%
+  mutate(flowers_per_quaddate = sum(flowers, na.rm=T)) %>%
+  ungroup %>%
+  group_by(block, site, plot) %>%
+  mutate(diversity_per_plot = length(unique(original_plant_id))) %>%
+  ungroup %>% group_by(block, site, plot) %>%
+  summarise(diversity = mean(diversity_per_plot),
+            flowers = mean(flowers_per_quaddate)) %>%
+  mutate(label = paste(site, plot, sep="_"))
+  
+with(temp, plot(diversity, flowers, type="n", log="y", xlab="total floral diversity", ylab="log bloom"))
+with(temp, text(diversity, flowers, label))
+
+
+group_by(block, site, plot) %>%
+  summarize(flowers = mean(flowers, na.rm=T),
+            diversity = mean(diversity, na.rm=T)) %>%
+  .[order(.$flowers, decreasing=T), ]
+
+
 # TO DO: clean original_plant_id column and merge with hex_codes to get full plant names
 # TO DO: correctly propagate flower counts at 258 rows that are neither 0 nor raw flower counts
 understory_flowers <- data$understory_flowers %>% 
