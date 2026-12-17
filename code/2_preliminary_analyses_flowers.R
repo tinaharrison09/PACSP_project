@@ -4,6 +4,11 @@ require(magrittr)
 require(glmmTMB)
 require(emmeans)
 
+# pin log ----
+table(data$pin_log$u_c_n)
+
+
+
 # bloom ----
 # crude: need to propogate counts from bushes and clean plant id's
 temp <- understory_flowers %>% group_by(block, site, plot, quad, date) %>%
@@ -14,11 +19,19 @@ temp <- understory_flowers %>% group_by(block, site, plot, quad, date) %>%
   ungroup %>% group_by(block, site, plot) %>%
   summarise(diversity = mean(diversity_per_plot),
             flowers = mean(flowers_per_quaddate)) %>%
-  mutate(label = paste(site, plot, sep="_"))
+  mutate(label = paste(site, plot, sep="_")) %>%
+  left_join(data$pin_log %>%
+              mutate(u_c_n = tolower(substr(u_c_n, 1, 1))) %>%
+              group_by(block, site, plot) %>%
+              summarize(bee_total=n(),
+                        bee_netted = sum(u_c_n == "n")))
   
 with(temp, plot(diversity, flowers, type="n", log="y", xlab="total floral diversity", ylab="log bloom"))
 with(temp, text(diversity, flowers, label))
 
+
+with(temp, plot(flowers, bee_netted, log="xy"))
+summary(temp$bee_netted)
 
 group_by(block, site, plot) %>%
   summarize(flowers = mean(flowers, na.rm=T),
