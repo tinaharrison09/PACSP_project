@@ -4,10 +4,28 @@ require(magrittr)
 require(glmmTMB)
 require(emmeans)
 
+# TO DO: clean original_plant_id column and merge with hex_codes to get full plant names
+# TO DO: correctly propagate flower counts at 258 rows that are neither 0 nor raw flower counts
+# TO DO: merge with Kass to remove restoration plots from consideration re: Robin project
+
 # pin log ----
 table(data$pin_log$u_c_n)
+new_pin <- read.csv("data_raw/pin_log_111626.csv")
+colnames(new_pin) <- gsub("pin_log.", "", colnames(new_pin))
+new_pin$site[new_pin$site == "SWT-T"] <- "SWF-T"
+data$pin_log$site[data$pin_log$site == "SWT-T"] <- "SWF-T"
+
+nrow(new_pin); nrow(data$pin_log) # three more entries
+subset(new_pin, !uid %in% data$pin_log$uid)
+
+new_tab <- new_pin$site %>% table %>% as.data.frame  
+colnames(new_tab) <- c("site", "new_freq")
+old_tab <- table(data$pin_log$site) %>% as.data.frame
+colnames(old_tab) <- c("site", "old_freq")
+merge(new_tab, old_tab) # checks out.
 
 
+# wtf is going on with TK/TM. TK should have one extra bee  (& IMW two extra).
 
 # bloom ----
 # crude: need to propogate counts from bushes and clean plant id's
@@ -39,8 +57,7 @@ group_by(block, site, plot) %>%
   .[order(.$flowers, decreasing=T), ]
 
 
-# TO DO: clean original_plant_id column and merge with hex_codes to get full plant names
-# TO DO: correctly propagate flower counts at 258 rows that are neither 0 nor raw flower counts
+
 understory_flowers <- data$understory_flowers %>% 
   mutate(jday = as.POSIXlt(date)$yday,
          floral_units_per_branch = as.numeric(floral_units_per_branch),
